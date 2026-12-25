@@ -18,6 +18,7 @@ struct SourceAppsDetailView: View {
 	@State var cancellable: AnyCancellable? // Combine
 	@State private var _isScreenshotPreviewPresented: Bool = false
 	@State private var _selectedScreenshotIndex: Int = 0
+	@State private var _screenshotMaxWidth: CGFloat?
 	
 	var currentDownload: Download? {
 		downloadManager.getDownload(by: app.currentUniqueId)
@@ -30,7 +31,9 @@ struct SourceAppsDetailView: View {
 	var body: some View {
 		ScrollView {
 			if #available(iOS 18, *) {
-				_header().flexibleHeaderContent()
+				_header()
+					.flexibleHeaderContent()
+					.ignoresSafeArea(edges: .horizontal)
 			}
 			
 			VStack(alignment: .leading, spacing: 10) {
@@ -315,7 +318,7 @@ extension SourceAppsDetailView {
 								.resizable()
 								.aspectRatio(contentMode: .fit)
 								.frame(
-									maxWidth: UIScreen.main.bounds.width - 32,
+									maxWidth: _screenshotMaxWidth,
 									maxHeight: 400
 								)
 								.clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -335,6 +338,11 @@ extension SourceAppsDetailView {
 			.compatScrollTargetLayout()
 		}
 		.compatScrollTargetBehavior()
+		.onGeometryChange(for: CGFloat.self) { geometry in
+			geometry.size.width - 32
+		} action: {
+			_screenshotMaxWidth = $0
+		}
 		.padding(.horizontal, -16)
 	}
 }
